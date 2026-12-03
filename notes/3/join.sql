@@ -1,5 +1,5 @@
-
 -- ===============================================================================
+	
 --  JOIN — СОЕДИНЕНИЕ ТАБЛИЦ В SQL
 -- ===============================================================================
 -- СОДЕРЖАНИЕ
@@ -23,6 +23,91 @@
 --  18. Комплексные задачи для самостоятельной работы
 --
 -- ===============================================================================
+-- 3. CROSS JOIN — ДЕКАРТОВО ПРОИЗВЕДЕНИЕ
+-- ===============================================================================
+-- CROSS JOIN соединяет каждую строку первой таблицы с каждой строкой
+-- второй таблицы.
+
+-- Если в первой таблице N строк, а во второй M строк, результат содержит
+-- N * M строк.
+-- ===============================================================================
+
+WITH
+	t1 (id, num) AS (
+		VALUES (1, 'one'),
+		       (2, 'two'),
+		       (3, 'tree'),
+		       (4, 'four'),
+		       (5, 'five')
+		),
+    t2 (id2, num2) AS (
+        VALUES (4, 'four'),
+               (5, 'five'),
+               (6, 'six'),
+               (7, 'seven'),
+               (8, 'eight')
+        )
+SELECT *
+FROM t1, t2;
+
+-- Но явный CROSS JOIN лучше показывает намерение автора запроса.
+--
+-- Когда применяется:
+--   * построение всех возможных комбинаций;
+--   * создание тестовых наборов;
+--   * сочетание размеров и цветов товаров;
+--   * построение календаря и списка категорий.
+
+
+WITH colors(id, color_name) AS (
+	VALUES (2, 'Red'),
+	        (3, 'Blue'),
+	        (4, 'Yellow'),
+	        (5, 'Green'),
+	        (77, 'Pink'),
+	        (88, 'Black')),
+     things(id, thing_name) AS (
+     VALUES (2, 'Wine'),
+            (3, 'Sea'),
+            (4, 'Sun'),
+            (4, 'Lemon'),
+            (5, 'Grass'),
+            (5, 'Tree'),
+            (66, 'Ball'),
+            (11, 'Rabbit'))
+SELECT *
+FROM colors c
+	     FULL JOIN things t ON c.id = t.id;
+
+
+
+-- ПРАКТИЧЕСКАЯ ЗАДАЧА 3.1
+-- Есть набор курсов и набор аудиторий. Получить все возможные пары
+-- «курс — аудитория».
+
+WITH
+courses(course_id, course_name) AS (
+    VALUES
+        (1, 'SQL'),
+        (2, 'Python'),
+        (3, 'Java')
+),
+rooms(room_id, room_name) AS (
+    VALUES
+        (101, 'Аудитория 101'),
+        (205, 'Аудитория 205')
+)
+SELECT
+    c.course_name,
+    r.room_name
+FROM courses c
+CROSS JOIN rooms r
+ORDER BY c.course_id, r.room_id;
+
+SELECT *
+FROM subject s1, subject s2
+ORDER BY s1.subj_id, s2.subj_id;
+-- ===============================================================================
 -- 1. ЧТО ТАКОЕ JOIN
 -- ===============================================================================
 --
@@ -43,12 +128,6 @@ SELECT
 FROM STUDENT AS s
 JOIN UNIVERSITY AS u
     ON u.UNIV_ID = s.UNIV_ID;
-
--- Логика:
---   STUDENT.UNIV_ID  --->  UNIVERSITY.UNIV_ID
---
--- UNIV_ID в STUDENT — внешний ключ, ссылающийся на первичный ключ
--- UNIVERSITY.UNIV_ID.
 
 -- Важно:
 --   * JOIN не изменяет исходные таблицы.
@@ -80,88 +159,6 @@ JOIN UNIVERSITY AS u
 
 --Псевдонимы сокращают запись и делают запросы понятнее.
 
-SELECT
-    s.SURNAME,
-    s.STIPEND,
-    u.UNIV_NAME
-FROM STUDENT s
-JOIN UNIVERSITY u
-    ON s.UNIV_ID = u.UNIV_ID;
-
--- ===============================================================================
--- 3. CROSS JOIN — ДЕКАРТОВО ПРОИЗВЕДЕНИЕ
--- ===============================================================================
--- CROSS JOIN соединяет каждую строку первой таблицы с каждой строкой
--- второй таблицы.
-
--- Если в первой таблице N строк, а во второй M строк, результат содержит
--- N * M строк.
--- ===============================================================================
-
-WITH
-t1(id, word) AS (
-    VALUES
-        (1, 'ONE'),
-        (2, 'TWO'),
-        (3, 'THREE')
-),
-t2(id, word) AS (
-    VALUES
-        (10, 'TEN'),
-        (20, 'TWENTY')
-)
--- SELECT
---     t1.id AS t1_id,
---     t1.word AS t1_word,
---     t2.id AS t2_id,
---     t2.word AS t2_word
--- FROM t1
--- CROSS JOIN t2
--- ORDER BY t1.id, t2.id;
-SELECT *
-FROM t1, t2;
-
---Ожидаемое количество строк: 3 * 2 = 6.
-
---То же самое можно получить старой записью:
-
-SELECT *
-FROM t1, t2;
-
--- Но явный CROSS JOIN лучше показывает намерение автора запроса.
---
--- Когда применяется:
---   * построение всех возможных комбинаций;
---   * создание тестовых наборов;
---   * сочетание размеров и цветов товаров;
---   * построение календаря и списка категорий.
-
--- ПРАКТИЧЕСКАЯ ЗАДАЧА 3.1
--- Есть набор курсов и набор аудиторий. Получить все возможные пары
--- «курс — аудитория».
-
-WITH
-courses(course_id, course_name) AS (
-    VALUES
-        (1, 'SQL'),
-        (2, 'Python'),
-        (3, 'Java')
-),
-rooms(room_id, room_name) AS (
-    VALUES
-        (101, 'Аудитория 101'),
-        (205, 'Аудитория 205')
-)
-SELECT
-    c.course_name,
-    r.room_name
-FROM courses c
-CROSS JOIN rooms r
-ORDER BY c.course_id, r.room_id;
-
-SELECT *
-FROM subject s1, subject s2
-ORDER BY s1.subj_id, s2.subj_id;
 
 -- ===============================================================================
 -- 4. INNER JOIN — ВНУТРЕННЕЕ СОЕДИНЕНИЕ
@@ -206,13 +203,11 @@ SELECT --4828
     sb.SUBJ_NAME,
     em.MARK,
     em.EXAM_DATE
-FROM STUDENT s
-JOIN EXAM_MARKS em
-    ON em.STUDENT_ID = s.STUDENT_ID
-JOIN SUBJECT sb
-    ON sb.SUBJ_ID = em.SUBJ_ID
-WHERE em.MARK = 2
-ORDER BY s.SURNAME, sb.SUBJ_NAME;
+	FROM STUDENT s
+		JOIN EXAM_MARKS em ON em.STUDENT_ID = s.STUDENT_ID
+		JOIN SUBJECT sb    ON sb.SUBJ_ID = em.SUBJ_ID
+	WHERE em.MARK = 2
+	ORDER BY s.SURNAME, sb.SUBJ_NAME;
 
 
 
@@ -628,7 +623,6 @@ ORDER BY sb.SUBJ_ID;
 -- Это не отдельный оператор SQL. Это обычный JOIN, в котором одна таблица
 -- используется дважды под разными псевдонимами.
 
-Пример на сотрудниках:
 
 WITH employees(employee_id, employee_name, manager_id) AS (
     VALUES
@@ -1421,3 +1415,33 @@ ORDER BY u.UNIV_ID;
 «Какие строки я обязан сохранить — только совпавшие, все строки левой
 таблицы, все строки правой таблицы или строки обеих таблиц?»
 */
+
+
+SELECT s.*
+	 , AVG(stipend) OVER (PARTITION BY univ_id, kurs)
+	 , COUNT(subj_id) OVER (PARTITION BY em.student_id)
+	 , SUM(CASE WHEN mark = 5 THEN 1 ELSE 0 END) OVER (PARTITION BY em.student_id)
+	 , SUM(CASE WHEN mark = 4 THEN 1 ELSE 0 END) OVER (PARTITION BY em.student_id)
+	 , SUM(CASE WHEN mark = 3 THEN 1 ELSE 0 END) OVER (PARTITION BY em.student_id)
+	 , SUM(CASE WHEN mark = 2 THEN 1 ELSE 0 END) OVER (PARTITION BY em.student_id)
+	 , AVG(mark) OVER (PARTITION BY em.student_id)                                avg_mark
+	 , ROW_NUMBER() OVER (PARTITION BY univ_id ORDER BY stipend DESC NULLS LAST ) rn
+	 , DENSE_RANK() OVER (PARTITION BY univ_id ORDER BY stipend DESC NULLS LAST ) rn2
+FROM student s
+	     NATURAL JOIN exam_marks em
+ORDER BY univ_id, rn;
+
+
+WITH subscriber_moves (id, subscriber_id, cell_id, event_time) AS (
+	VALUES
+	(1, '7 920 333 88 88', 'cell_A', TIMESTAMP '2024-06-01 08:00:00'),
+	(2, '7 920 333 88 88', 'cell_B', TIMESTAMP '2024-06-01 08:15:00'),
+	(3, '7 920 333 88 88', 'cell_C', TIMESTAMP '2024-06-01 08:45:00'),
+
+	(4, '7 920 777 55 55', 'cell_A', TIMESTAMP '2024-06-01 09:00:00'),
+	(5, '7 920 777 55 55', 'cell_B', TIMESTAMP '2024-06-01 09:10:00'),
+	(6, '7 920 777 55 55', 'cell_C', TIMESTAMP '2024-06-01 09:25:00')
+)
+--ON t1.id = t2.id - 1
+--WHERE t1.subscriber_id = t2.subscriber_id
+--ORDER BY t2.subscriber_id, t2.event_time;
